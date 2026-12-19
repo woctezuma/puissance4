@@ -119,6 +119,8 @@ class UCT(MC):
             self.tree_up(N, R, current_player_at_N)
         # renvoyer le coup fils (de la racine de A) qui a la meilleure valeur UCT
         meilleure_action = self.choisir_action_uct(grille)
+        if meilleure_action is None:
+            meilleure_action = grille.get_random_allowed_step()
         return meilleure_action
 
     def tree_down(self):
