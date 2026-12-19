@@ -31,7 +31,7 @@ class InterfaceAI:
 
     @classmethod
     def get_default_params(cls) -> dict[str, object]:
-        params = {}
+        params: dict[str, object] = {}
         params['player'] = get_default_player_symbol()
         params['check_obvious_plays'] = get_default_check_obvious_plays()
 
@@ -48,15 +48,15 @@ class InterfaceAI:
     def simulate_end_game(self, grille: Grille) -> tuple[str, int | None]:
         raise NotImplementedError
 
-    @classmethod
-    def load_model(cls) -> None:
+    def load_model(self) -> None:
         print('Learner does not know how to load a trained model.')
 
-    @classmethod
-    def save_model(cls) -> None:
+    def save_model(self) -> None:
         print('Learner does not know how to save a trained model.')
 
     def play(self, grille: Grille) -> tuple[int | None, bool | None]:
+        my_play: int | None
+        is_forced_play: bool | None
         if self.check_obvious_plays:
             my_play, is_forced_play = self.play_with_bias(grille)
         else:
@@ -73,7 +73,7 @@ class InterfaceAI:
         self.set_params(self.get_default_params())
         return
 
-    def play_with_bias(self, grille: Grille) -> tuple[int, bool]:
+    def play_with_bias(self, grille: Grille) -> tuple[int | None, bool]:
         """Jouer de façon biaisée : vérifier s'il est possible de gagner en un coup avant toute réflexion"""
         mon_coup_urgent = look_for_obvious_steps(
             grille,

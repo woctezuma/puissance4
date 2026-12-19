@@ -71,7 +71,9 @@ def play_versus_ai(ai_player: InterfaceAI) -> None:
             if step_counter > 0:
                 grille.show_grid()
 
-            my_play, is_forced_play = ai_player.play(grille)
+            ai_play, is_forced_play = ai_player.play(grille)
+            assert ai_play is not None
+            my_play = ai_play
 
             grille.drop(current_symbol, my_play)
 

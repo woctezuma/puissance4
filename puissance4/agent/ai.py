@@ -9,7 +9,6 @@ from puissance4.configs.parameters import (
 )
 
 if TYPE_CHECKING:
-    from puissance4.agent.uct import UCT
     from puissance4.env.grille import Grille
 
 
@@ -34,7 +33,8 @@ class AI(InterfaceAI):
         else:
             self.max_num_steps_to_explore = get_default_max_num_steps_to_explore()
 
-    def get_default_params(self) -> dict[str, object]:
+    @classmethod
+    def get_default_params(cls) -> dict[str, object]:
         params = super().get_default_params()
         params['bias_to_obvious_steps'] = get_default_bias_to_obvious_steps()
         params['max_num_steps_to_explore'] = get_default_max_num_steps_to_explore()
@@ -55,7 +55,7 @@ class AI(InterfaceAI):
         )
         return
 
-    def play_without_bias(self, grille: Grille) -> int:
+    def play_without_bias(self, grille: Grille) -> int | None:
         """Jouer de façon non biaisée : renvoyer au hasard un coup possible"""
         return grille.get_random_allowed_step()
 
@@ -78,6 +78,7 @@ class AI(InterfaceAI):
             if step_counter == 0:
                 first_action = my_play
 
+            assert my_play is not None
             grille.drop(current_player, my_play)
 
             player_who_last_played = current_player
@@ -94,12 +95,18 @@ class AI(InterfaceAI):
         return winner_symbol, first_action
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
+    def equalize_computing_resources(self, UCT_ai_instance: InterfaceAI) -> None:
         # Give the same computing resources to player X (UCT) and player O (AI):
         super().equalize_computing_resources(UCT_ai_instance)
         try:
-            self.bias_to_obvious_steps = UCT_ai_instance.bias_to_obvious_steps
-            self.max_num_steps_to_explore = UCT_ai_instance.max_num_steps_to_explore
+            self.bias_to_obvious_steps = getattr(
+                UCT_ai_instance,
+                'bias_to_obvious_steps',
+            )
+            self.max_num_steps_to_explore = getattr(
+                UCT_ai_instance,
+                'max_num_steps_to_explore',
+            )
         except AttributeError:
             print(
                 'Equalization of computing resources failed: missing attributes from {}'.format(

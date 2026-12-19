@@ -34,7 +34,7 @@ class Grille:
         self.grid = grid
 
     def wipe(self) -> None:
-        self.__init__()
+        Grille.__init__(self)
 
     def copy_name(self, name: BoardState | str) -> None:
         """Créer la grille représentée par le nom fourni"""
