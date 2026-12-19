@@ -53,7 +53,7 @@ class UCT(MC):
             ) as f:
                 self.dict_for_action_in_board_state = ast.literal_eval(f.readlines()[0])
 
-        except FileNotFoundError:
+        except (OSError, ValueError, SyntaxError):
             print('Model files could not be loaded.')
 
         return
