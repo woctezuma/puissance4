@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "puissance4"
+version = "0.6.1"
+description = "Artificial Intelligence for the game Connect Four on PyPI"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    {name = "Wok", email = "wok@tuta.io"},
+]
+keywords = [
+    "puissance4",
+    "puissance-4",
+    "connect4",
+    "connect-4",
+    "connect-four",
+    "artificial intelligence",
+    "UCT",
+]
+license = {text = "MIT"}
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Topic :: Games/Entertainment",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: French",
+]
+
+[project.urls]
+Homepage = "https://github.com/woctezuma/puissance4"
+Download = "https://github.com/woctezuma/puissance4/archive/0.6.1.tar.gz"
+
+[tool.setuptools.packages.find]
+include = ["puissance4*"]
