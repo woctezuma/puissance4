@@ -1,36 +1,42 @@
+from __future__ import annotations
+
 from random import choice
+
+BoardState = tuple[tuple[str, ...], ...]
 
 
 class Grille:
     """Représentation du plateau de jeu"""
 
-    def __init__(self, grille_initiale=None):
+    def __init__(self, grille_initiale: Grille | None = None) -> None:
         """Créer une grille vide, ou copier une grille existante"""
-        self.width = 7
-        self.height = 6
-        self.empty_space = '.'
-        self.top_row_no = 0
-        self.sep_ligne = '\n'
-        self.sep_colonne = ';'
-        self.grid = [[self.empty_space] * self.width for _ in range(self.height)]
+        self.width: int = 7
+        self.height: int = 6
+        self.empty_space: str = '.'
+        self.top_row_no: int = 0
+        self.sep_ligne: str = '\n'
+        self.sep_colonne: str = ';'
+        self.grid: list[list[str]] = [
+            [self.empty_space] * self.width for _ in range(self.height)
+        ]
 
         if grille_initiale is not None:
             self.copy_name(grille_initiale.get_name())
 
-    def get_name(self):
+    def get_name(self) -> BoardState:
         """Renvoyer un tuple représentant la grille de façon unique"""
         return tuple(tuple(row) for row in self.grid)
 
-    def get_grid(self):
+    def get_grid(self) -> list[list[str]]:
         return self.grid
 
-    def set_grid(self, grid):
+    def set_grid(self, grid: list[list[str]]) -> None:
         self.grid = grid
 
-    def wipe(self):
+    def wipe(self) -> None:
         self.__init__()
 
-    def copy_name(self, name):
+    def copy_name(self, name: BoardState | str) -> None:
         """Créer la grille représentée par le nom fourni"""
         if isinstance(name, str):
             listes = name.split(self.sep_ligne)
@@ -38,10 +44,10 @@ class Grille:
         else:
             self.grid = [list(row) for row in name]
 
-    def copy(self, grille):
+    def copy(self, grille: Grille) -> None:
         self.set_grid([list(row) for row in grille.get_grid()])
 
-    def show_grid(self, reverse_displayed_row_no=False):
+    def show_grid(self, reverse_displayed_row_no: bool = False) -> None:
         """Afficher la grille"""
         sep = ' '
         print()
@@ -55,7 +61,7 @@ class Grille:
         print()
         return
 
-    def drop(self, disc, col):
+    def drop(self, disc: str, col: int) -> bool:
         """Placer un jeton dans la colonne"""
         ce_coup_est_possible = False
         for row in reversed(self.grid):
@@ -65,7 +71,7 @@ class Grille:
                 break
         return ce_coup_est_possible
 
-    def check_victory(self):
+    def check_victory(self) -> bool:
         """Vérifier si quatre jetons consécutifs du même joueur sont alignés"""
         for y in range(len(self.grid)):
             for x in range(len(self.grid[y])):
@@ -98,7 +104,7 @@ class Grille:
                             return True
         return False
 
-    def look_for_allowed_steps(self):
+    def look_for_allowed_steps(self) -> list[int]:
         """Renvoyer la liste des coups autorisés"""
         return [
             x
@@ -106,11 +112,11 @@ class Grille:
             if self.grid[self.top_row_no][x] == self.empty_space
         ]
 
-    def get_random_allowed_step(self):
+    def get_random_allowed_step(self) -> int:
         """Renvoyer un coups au hasard parmi ceux autorisés"""
         return choice(self.look_for_allowed_steps())
 
-    def get_num_steps(self):
+    def get_num_steps(self) -> int:
         return sum(
             [
                 self.grid[y][x] != self.empty_space
@@ -119,44 +125,44 @@ class Grille:
             ],
         )
 
-    def is_empty_space(self, x, y):
+    def is_empty_space(self, x: int, y: int) -> bool:
         return bool(self.grid[y][x] == self.empty_space)
 
-    def is_above_occupied_space(self, x, y):
+    def is_above_occupied_space(self, x: int, y: int) -> bool:
         return self.is_at_bottom(y) or not (self.is_empty_space(x, y + 1))
 
-    def is_playable(self, x, y):
+    def is_playable(self, x: int, y: int) -> bool:
         return self.is_empty_space(x, y) and self.is_above_occupied_space(x, y)
 
-    def play_if_possible(self, x, y):
+    def play_if_possible(self, x: int, y: int) -> int | None:
         my_play = None
         if self.is_playable(x, y):
             my_play = x
         return my_play
 
-    def is_at_bottom(self, y):
+    def is_at_bottom(self, y: int) -> bool:
         return bool(y == self.height - 1)
 
     @staticmethod
-    def is_at_top(y):
+    def is_at_top(y: int) -> bool:
         return bool(y == 0)
 
-    def is_very_far_from_bottom(self, y):
+    def is_very_far_from_bottom(self, y: int) -> bool:
         return self.is_far_from_bottom(y, cushion=-1)
 
-    def is_far_from_bottom(self, y, cushion=0):
+    def is_far_from_bottom(self, y: int, cushion: int = 0) -> bool:
         return bool(y < self.height - 3 + cushion)
 
-    def is_quite_far_from_bottom(self, y):
+    def is_quite_far_from_bottom(self, y: int) -> bool:
         return self.is_far_from_bottom(y, cushion=1)
 
     @staticmethod
-    def is_far_from_top(y):
+    def is_far_from_top(y: int) -> bool:
         return bool(y > 2)
 
-    def is_far_from_right(self, x):
+    def is_far_from_right(self, x: int) -> bool:
         return bool(x < self.width - 3)
 
     @staticmethod
-    def is_far_from_left(x):
+    def is_far_from_left(x: int) -> bool:
         return bool(x > 2)

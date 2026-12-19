@@ -1,7 +1,14 @@
 # Objective: check whether win conditions can be achieved in one step
 
+from __future__ import annotations
 
-def check_horizontale(grille, x, y):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from puissance4.env.grille import Grille
+
+
+def check_horizontale(grille: Grille, x: int, y: int) -> int | None:
     """Alignements horizontaux"""
     symbole = grille.grid[y][x]
     # Alignement horizontal de trois jetons consécutifs, le noeud (x,y) étant le plus à droite
@@ -33,7 +40,7 @@ def check_horizontale(grille, x, y):
     return None
 
 
-def check_verticale(grille, x, y):
+def check_verticale(grille: Grille, x: int, y: int) -> int | None:
     """Alignement vertical"""
     symbole = grille.grid[y][x]
     # Alignement vertical de trois jetons consécutifs, le noeud (x,y) étant le plus haut
@@ -45,7 +52,7 @@ def check_verticale(grille, x, y):
     return None
 
 
-def check_oblique_montante(grille, x, y):
+def check_oblique_montante(grille: Grille, x: int, y: int) -> int | None:
     """Alignements diagonaux montants (/) : allant du coin bas gauche au coin haut droit"""
     symbole = grille.grid[y][x]
     # Alignement diagonal montant de la forme XXX., le noeud (x,y) étant le plus bas et à gauche
@@ -77,7 +84,7 @@ def check_oblique_montante(grille, x, y):
     return None
 
 
-def check_oblique_descendante(grille, x, y):
+def check_oblique_descendante(grille: Grille, x: int, y: int) -> int | None:
     """Alignements diagonaux descendants (\\) : allant du coin haut gauche au coin bas droit"""
     symbole = grille.grid[y][x]
 
@@ -114,7 +121,11 @@ def check_oblique_descendante(grille, x, y):
     return None
 
 
-def look_for_obvious_steps(grille, player_symbol='X', opponent_symbol='O'):
+def look_for_obvious_steps(
+    grille: Grille,
+    player_symbol: str = 'X',
+    opponent_symbol: str = 'O',
+) -> int | None:
     """Vérifier s'il est possible de gagner pour l'un ou l'autre joueur.
 
     Rechercher un coup qui permette (d'abord) ou empêche (ensuite) un alignement de quatre jetons.
