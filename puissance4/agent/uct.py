@@ -3,6 +3,7 @@ from __future__ import annotations
 import pathlib
 from math import log, sqrt
 from random import choice
+from typing import TYPE_CHECKING
 
 from puissance4.agent.mc import MC
 from puissance4.configs.parameters import (
@@ -11,6 +12,9 @@ from puissance4.configs.parameters import (
 )
 from puissance4.env.grille import BoardState, Grille
 from puissance4.lib.node import Node
+
+if TYPE_CHECKING:
+    from puissance4.agent.ai_interface import InterfaceAI
 
 
 class UCT(MC):
@@ -39,7 +43,7 @@ class UCT(MC):
         self.dict_for_action_in_board_state: dict[
             tuple[BoardState, int], dict[str, float]
         ] = {}
-        self.tree: Node | None = None
+        self.tree: Node[BoardState] | None = None
 
         if data_path is not None:
             self.data_path: str = data_path
@@ -89,7 +93,8 @@ class UCT(MC):
 
         return
 
-    def get_default_params(self) -> dict[str, object]:
+    @classmethod
+    def get_default_params(cls) -> dict[str, object]:
         params = super().get_default_params()
         params['num_descentes_dans_arbre'] = get_default_num_descentes_dans_arbre()
         params['facteur_uct'] = get_default_facteur_uct()
@@ -136,13 +141,15 @@ class UCT(MC):
             meilleure_action = grille.get_random_allowed_step()
         return meilleure_action
 
-    def tree_down(self) -> tuple[Node, str]:
+    def tree_down(self) -> tuple[Node[BoardState], str]:
         """Descendre dans l'arbre UCT"""
         # Initialisation des variables (N, current_player, grille) avant la boucle while
 
         # soit N la racine de l'arbre
         # noinspection PyPep8Naming
-        N = self.tree
+        tree = self.tree
+        assert tree is not None
+        N = tree
 
         current_player = self.player
 
@@ -159,6 +166,7 @@ class UCT(MC):
             # soit F le fils de N ayant la plus grande valeur UCT
             if len(grille.look_for_allowed_steps()) > 0:
                 action = self.choisir_action_uct(grille)
+                assert action is not None
                 nouvel_etat = self.changer_etat_apres_transition(
                     N.name,
                     action,
@@ -183,14 +191,14 @@ class UCT(MC):
                 for i in mes_coups_possibles
                 if (N.name, i) not in self.dict_for_action_in_board_state
             ]
-            action = choice(actions_inexplorees)
+            unexplored_action = choice(actions_inexplorees)
             etat_inexplore = self.changer_etat_apres_transition(
                 N.name,
-                action,
+                unexplored_action,
                 current_player,
             )
             f = Node(etat_inexplore, N)
-            f.code = action
+            f.code = unexplored_action
 
             current_player = self.get_other_symbol(current_player)
         else:
@@ -200,7 +208,7 @@ class UCT(MC):
     # noinspection PyPep8Naming
     def tree_up(
         self,
-        node_N: Node,
+        node_N: Node[BoardState],
         value_R: float,
         current_player_at_N: str,
     ) -> None:
@@ -208,7 +216,9 @@ class UCT(MC):
         current_player = current_player_at_N
 
         while node_N is not self.tree:
-            parent_board_state = node_N.parent.name
+            parent = node_N.parent
+            assert parent is not None
+            parent_board_state = parent.name
             action_to_reach_N = node_N.code
 
             try:
@@ -258,7 +268,7 @@ class UCT(MC):
                 (parent_board_state, action_to_reach_N)
             ]['score'] = mu
 
-            node_N = node_N.parent
+            node_N = parent
             current_player = symbol_for_parent_of_current_player
 
         # Enfin, visite de la racine.
@@ -308,16 +318,19 @@ class UCT(MC):
         return nouvel_etat
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
+    def equalize_computing_resources(self, UCT_ai_instance: InterfaceAI) -> None:
         # Give the same computing resources to player X (UCT) and player O (UCT):
         super().equalize_computing_resources(UCT_ai_instance)
         try:
             # Override the value set by superclass MC
-            self.num_tirages_MC = UCT_ai_instance.num_tirages_MC
+            self.num_tirages_MC = getattr(UCT_ai_instance, 'num_tirages_MC')
 
             # Set values for class UCT
-            self.num_descentes_dans_arbre = UCT_ai_instance.num_descentes_dans_arbre
-            self.facteur_uct = UCT_ai_instance.facteur_uct
+            self.num_descentes_dans_arbre = getattr(
+                UCT_ai_instance,
+                'num_descentes_dans_arbre',
+            )
+            self.facteur_uct = getattr(UCT_ai_instance, 'facteur_uct')
 
         except AttributeError:
             print(

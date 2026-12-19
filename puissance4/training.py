@@ -155,7 +155,7 @@ def train(
     # X always starts.
     player_symbols = ['X', 'O']
 
-    num_victories = {'draw': 0}
+    num_victories: dict[str | tuple[str, str], int] = {'draw': 0}
     for element in ['learner', 'trainer']:
         for symbol in player_symbols:
             num_victories[(element, symbol)] = 0
@@ -182,6 +182,7 @@ def train(
         while not (grille.check_victory()) and len(grille.look_for_allowed_steps()) > 0:
             current_symbol = 'X' if step_counter % 2 == 0 else 'O'
 
+            current_player: InterfaceAI
             if current_symbol == learner.player:
                 current_player = learner
                 current_player_name = 'learner'
@@ -190,6 +191,7 @@ def train(
                 current_player_name = 'trainer'
 
             my_play, is_forced_play = current_player.play(grille)
+            assert my_play is not None
 
             if verbose and is_forced_play is not None and is_forced_play:
                 print(
@@ -207,6 +209,8 @@ def train(
                 grille.show_grid()
 
         if grille.check_victory():
+            assert current_symbol is not None
+            assert current_player_name is not None
             winner_symbol = current_symbol
             winner_name = current_player_name
             num_victories[(winner_name, winner_symbol)] += 1

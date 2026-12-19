@@ -11,7 +11,7 @@ from puissance4.configs.parameters import (
 from puissance4.env.grille import Grille
 
 if TYPE_CHECKING:
-    from puissance4.agent.uct import UCT
+    from puissance4.agent.ai_interface import InterfaceAI
 
 
 class MC(AI):
@@ -40,7 +40,8 @@ class MC(AI):
                 get_default_action_sampling_strategy()
             )
 
-    def get_default_params(self) -> dict[str, object]:
+    @classmethod
+    def get_default_params(cls) -> dict[str, object]:
         params = super().get_default_params()
         params['num_tirages_MC'] = get_default_num_tirages_MC()
         params[
@@ -177,7 +178,7 @@ class MC(AI):
         if num_end_game_simulations is None:
             num_end_game_simulations = self.num_tirages_MC
 
-        victory_stats_for_first_actions = {}
+        victory_stats_for_first_actions: dict[int | None, dict[str, int]] = {}
 
         # Warning: this is a random AI, so you might want to use values different from the defaults used by MC for:
         # - self.bias_to_obvious_steps
@@ -276,16 +277,19 @@ class MC(AI):
         return best_grid_valuation
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
+    def equalize_computing_resources(self, UCT_ai_instance: InterfaceAI) -> None:
         # Give the same computing resources to player X (UCT) and player O (MC):
         super().equalize_computing_resources(UCT_ai_instance)
         try:
             # By increasing 'num_tirages_MC', the TOTAL number of MC samples should be ABOUT the same as for UCT.
             # NB: - ABOUT the same for the deterministic case uniformly_sample_actions_at_root().
             #     - EXACTLY the same for the non-deterministic case randomly_sample_actions_at_root().
-            self.num_tirages_MC = (
-                UCT_ai_instance.num_tirages_MC
-                * UCT_ai_instance.num_descentes_dans_arbre
+            self.num_tirages_MC = getattr(
+                UCT_ai_instance,
+                'num_tirages_MC',
+            ) * getattr(
+                UCT_ai_instance,
+                'num_descentes_dans_arbre',
             )
 
             # NB: grid valuation depends on another parameter ('num_end_game_simulations') which is:
