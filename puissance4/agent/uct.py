@@ -14,7 +14,13 @@ from puissance4.lib.node import Node
 class UCT(MC):
     """Intelligence artificielle reposant sur l'algorithme Upper-Confidence-Tree"""
 
-    def __init__(self, symbole='O', num_descentes_dans_arbre=None, facteur_uct=None):
+    def __init__(
+        self,
+        symbole='O',
+        num_descentes_dans_arbre=None,
+        facteur_uct=None,
+        data_path=None,
+    ):
         super().__init__(symbole)
 
         if num_descentes_dans_arbre is not None:
@@ -31,7 +37,10 @@ class UCT(MC):
         self.dict_for_action_in_board_state = {}
         self.tree = None
 
-        self.data_path = 'data/'
+        if data_path is not None:
+            self.data_path = data_path
+        else:
+            self.data_path = 'data/'
         self.node_visit_filename = 'node_visit.txt'
         self.node_action_filename = 'node_action.txt'
 
