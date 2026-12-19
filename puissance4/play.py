@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 from random import shuffle
+from typing import TYPE_CHECKING
 
 from puissance4.agent.uct import UCT
 from puissance4.env.grille import Grille
+
+if TYPE_CHECKING:
+    from puissance4.agent.ai_interface import InterfaceAI
 from puissance4.lib.utils import (
     convert_player_input,
     convert_to_column_display,
@@ -9,13 +15,13 @@ from puissance4.lib.utils import (
 )
 
 
-def main():
+def main() -> bool:
     play_now()
 
     return True
 
 
-def play_now(load_previously_trained_model=False):
+def play_now(load_previously_trained_model: bool = False) -> None:
     # AI player
 
     ai_player = UCT()
@@ -33,7 +39,7 @@ def play_now(load_previously_trained_model=False):
     return
 
 
-def play_versus_ai(ai_player):
+def play_versus_ai(ai_player: InterfaceAI) -> None:
     # X always starts.
     player_symbols = ['X', 'O']
 

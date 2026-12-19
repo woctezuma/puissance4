@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from random import shuffle
+from typing import TYPE_CHECKING
 
 from puissance4.agent.ai import AI
 from puissance4.agent.mc import MC
@@ -6,14 +9,17 @@ from puissance4.agent.uct import UCT
 from puissance4.env.grille import Grille
 from puissance4.lib.utils import convert_to_column_display
 
+if TYPE_CHECKING:
+    from puissance4.agent.ai_interface import InterfaceAI
 
-def main():
+
+def main() -> bool:
     test_range_of_parameters()
 
     return True
 
 
-def test_range_of_parameters(load_and_save_model=False):
+def test_range_of_parameters(load_and_save_model: bool = False) -> None:
     trainer_choice = 'UCT'  # One of the following texts: 'Random', 'MC', 'UCT'
     num_parties_jouees = 200
 
@@ -57,18 +63,18 @@ def test_range_of_parameters(load_and_save_model=False):
 
 # noinspection PyPep8Naming
 def prepare_and_train(
-    trainer_choice='MC',
-    num_parties_jouees=3,
-    num_tirages_MC=None,
-    num_descentes_dans_arbre=None,
-    facteur_uct=None,
-    max_num_steps_to_explore=None,
-    bias_to_obvious_steps=None,
-    check_obvious_plays=None,
-    deterministic_root_action_sample=True,
-    enforce_identical_computing_resources=True,
-    load_and_save_previously_trained_model=False,
-):
+    trainer_choice: str = 'MC',
+    num_parties_jouees: int = 3,
+    num_tirages_MC: int | None = None,
+    num_descentes_dans_arbre: int | None = None,
+    facteur_uct: float | None = None,
+    max_num_steps_to_explore: int | None = None,
+    bias_to_obvious_steps: bool | None = None,
+    check_obvious_plays: bool | None = None,
+    deterministic_root_action_sample: bool = True,
+    enforce_identical_computing_resources: bool = True,
+    load_and_save_previously_trained_model: bool = False,
+) -> tuple[bool, dict, list[int]]:
     # AI player which is learning by playing against the "trainer"
     learner = UCT()
 
@@ -137,7 +143,12 @@ def prepare_and_train(
     return is_consistent, num_victories, num_steps
 
 
-def train(learner, trainer, num_parties_jouees, verbose=False):
+def train(
+    learner: UCT,
+    trainer: InterfaceAI,
+    num_parties_jouees: int,
+    verbose: bool = False,
+) -> tuple[UCT, dict, dict, dict, list[int]]:
     num_victories_per_symbol = {'X': 0, 'O': 0, 'draw': 0}
     num_victories_per_player = {'learner': 0, 'trainer': 0, 'draw': 0}
 
@@ -234,7 +245,11 @@ def train(learner, trainer, num_parties_jouees, verbose=False):
     )
 
 
-def print_stats(num_victories, num_victories_per_symbol, num_victories_per_player):
+def print_stats(
+    num_victories: dict,
+    num_victories_per_symbol: dict[str, int],
+    num_victories_per_player: dict[str, int],
+) -> bool:
     # Symbols: X vs. O
 
     num_games_for_symbols = (
