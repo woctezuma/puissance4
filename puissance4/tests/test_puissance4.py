@@ -1,9 +1,13 @@
+import random
 import unittest
 
 import puissance4
 
 
 class TestTrainingMethods(unittest.TestCase):
+    def setUp(self):
+        random.seed(42)
+
     def test_prepare_and_train(self):
         is_consistent, _, _ = puissance4.prepare_and_train(
             trainer_choice='Random',
