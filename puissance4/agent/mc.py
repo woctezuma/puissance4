@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import operator
+from typing import TYPE_CHECKING
 
 from puissance4.agent.ai import AI
 from puissance4.configs.parameters import (
@@ -7,6 +10,9 @@ from puissance4.configs.parameters import (
 )
 from puissance4.env.grille import Grille
 
+if TYPE_CHECKING:
+    from puissance4.agent.uct import UCT
+
 
 class MC(AI):
     """Intelligence artificielle reposant sur des simulations Monte-Carlo"""
@@ -14,10 +20,10 @@ class MC(AI):
     # noinspection PyPep8Naming
     def __init__(
         self,
-        symbole='O',
-        num_tirages_MC=None,
-        deterministic_sampling_of_actions_at_root=None,
-    ):
+        symbole: str = 'O',
+        num_tirages_MC: int | None = None,
+        deterministic_sampling_of_actions_at_root: bool | None = None,
+    ) -> None:
         super().__init__(symbole)
 
         if num_tirages_MC is not None:
@@ -34,7 +40,7 @@ class MC(AI):
                 get_default_action_sampling_strategy()
             )
 
-    def get_default_params(self):
+    def get_default_params(self) -> dict[str, object]:
         params = super().get_default_params()
         params['num_tirages_MC'] = get_default_num_tirages_MC()
         params[
@@ -43,7 +49,7 @@ class MC(AI):
 
         return params
 
-    def print(self):
+    def print(self) -> None:
         super().print()
         print(
             "[Monte Carlo] number of samples for grid valuation = {}".format(
@@ -53,7 +59,7 @@ class MC(AI):
         self.print_strategy()
         return
 
-    def print_strategy(self):
+    def print_strategy(self) -> None:
         print(
             "[Monte Carlo] deterministic strategy for action sampling at the root = {}".format(
                 self.deterministic_sampling_of_actions_at_root,
@@ -61,7 +67,7 @@ class MC(AI):
         )
         return
 
-    def play_without_bias(self, grille):
+    def play_without_bias(self, grille: Grille) -> int | None:
         """Déterminer la meilleure action en fonction des résultats des simulations Monte-Carlo"""
         meilleure_action = None
 
@@ -80,7 +86,11 @@ class MC(AI):
 
         return meilleure_action
 
-    def randomly_sample_actions_at_root(self, grille, num_end_game_simulations=None):
+    def randomly_sample_actions_at_root(
+        self,
+        grille: Grille,
+        num_end_game_simulations: int | None = None,
+    ) -> int | None:
         if num_end_game_simulations is None:
             num_end_game_simulations = self.num_tirages_MC
 
@@ -97,10 +107,10 @@ class MC(AI):
 
     def uniformly_sample_actions_at_root(
         self,
-        grille,
-        allowed_steps=None,
-        num_end_game_simulations=None,
-    ):
+        grille: Grille,
+        allowed_steps: list[int] | None = None,
+        num_end_game_simulations: int | None = None,
+    ) -> int | None:
         if allowed_steps is None:
             allowed_steps = grille.look_for_allowed_steps()
 
@@ -131,10 +141,10 @@ class MC(AI):
 
     def simuler_monte_carlo(
         self,
-        grille,
-        current_player,
-        num_end_game_simulations=None,
-    ):
+        grille: Grille,
+        current_player: str,
+        num_end_game_simulations: int | None = None,
+    ) -> tuple[float, int | None]:
         """
         Evaluer une grille par des simulations Monte-Carlo de la fin de la partie
 
@@ -160,10 +170,10 @@ class MC(AI):
 
     def core_process_monte_carlo(
         self,
-        grille,
-        current_player,
-        num_end_game_simulations=None,
-    ):
+        grille: Grille,
+        current_player: str,
+        num_end_game_simulations: int | None = None,
+    ) -> dict[int | None, dict[str, int]]:
         if num_end_game_simulations is None:
             num_end_game_simulations = self.num_tirages_MC
 
@@ -194,7 +204,11 @@ class MC(AI):
 
         return victory_stats_for_first_actions
 
-    def post_process_monte_carlo(self, victory_stats_for_first_actions, current_player):
+    def post_process_monte_carlo(
+        self,
+        victory_stats_for_first_actions: dict[int | None, dict[str, int]],
+        current_player: str,
+    ) -> tuple[float, int | None]:
         grid_valuations_for_first_actions = self.find_grid_valuations_for_first_actions(
             victory_stats_for_first_actions,
             current_player,
@@ -213,9 +227,9 @@ class MC(AI):
 
     def find_grid_valuations_for_first_actions(
         self,
-        victory_stats_for_first_actions,
-        player_symbol,
-    ):
+        victory_stats_for_first_actions: dict[int | None, dict[str, int]],
+        player_symbol: str,
+    ) -> dict[int | None, float]:
         # Compute a score based on the stats of victories
 
         opponent_symbol = self.get_other_symbol(player_symbol)
@@ -238,7 +252,10 @@ class MC(AI):
         return grid_valuations_for_first_actions
 
     @classmethod
-    def find_best_first_action(cls, grid_valuations_for_first_actions):
+    def find_best_first_action(
+        cls,
+        grid_valuations_for_first_actions: dict[int | None, float],
+    ) -> int | None:
         # Reference: https://stackoverflow.com/a/268285
         best_first_action = max(
             grid_valuations_for_first_actions.items(),
@@ -248,9 +265,9 @@ class MC(AI):
 
     def find_best_grid_valuation(
         self,
-        grid_valuations_for_first_actions,
-        best_first_action=None,
-    ):
+        grid_valuations_for_first_actions: dict[int | None, float],
+        best_first_action: int | None = None,
+    ) -> float:
         if best_first_action is None:
             best_first_action = self.find_best_first_action(
                 grid_valuations_for_first_actions,
@@ -259,7 +276,7 @@ class MC(AI):
         return best_grid_valuation
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance):
+    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
         # Give the same computing resources to player X (UCT) and player O (MC):
         super().equalize_computing_resources(UCT_ai_instance)
         try:

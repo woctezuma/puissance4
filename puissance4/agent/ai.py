@@ -1,8 +1,16 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from puissance4.agent.ai_interface import InterfaceAI
 from puissance4.configs.parameters import (
     get_default_bias_to_obvious_steps,
     get_default_max_num_steps_to_explore,
 )
+
+if TYPE_CHECKING:
+    from puissance4.agent.uct import UCT
+    from puissance4.env.grille import Grille
 
 
 class AI(InterfaceAI):
@@ -10,10 +18,10 @@ class AI(InterfaceAI):
 
     def __init__(
         self,
-        symbole='O',
-        bias_to_obvious_steps=None,
-        max_num_steps_to_explore=None,
-    ):
+        symbole: str = 'O',
+        bias_to_obvious_steps: bool | None = None,
+        max_num_steps_to_explore: int | None = None,
+    ) -> None:
         super().__init__(symbole)
 
         if bias_to_obvious_steps is not None:
@@ -26,14 +34,14 @@ class AI(InterfaceAI):
         else:
             self.max_num_steps_to_explore = get_default_max_num_steps_to_explore()
 
-    def get_default_params(self):
+    def get_default_params(self) -> dict[str, object]:
         params = super().get_default_params()
         params['bias_to_obvious_steps'] = get_default_bias_to_obvious_steps()
         params['max_num_steps_to_explore'] = get_default_max_num_steps_to_explore()
 
         return params
 
-    def print(self):
+    def print(self) -> None:
         super().print()
         print(
             '[End-game simulations] bias to obvious steps = {}'.format(
@@ -47,11 +55,11 @@ class AI(InterfaceAI):
         )
         return
 
-    def play_without_bias(self, grille):
+    def play_without_bias(self, grille: Grille) -> int:
         """Jouer de façon non biaisée : renvoyer au hasard un coup possible"""
         return grille.get_random_allowed_step()
 
-    def simulate_end_game(self, grille):
+    def simulate_end_game(self, grille: Grille) -> tuple[str, int | None]:
         """Simuler une fin de partie à partir de la grille initiale fournie"""
 
         player_who_last_played = self.get_opponent_symbol()
@@ -86,7 +94,7 @@ class AI(InterfaceAI):
         return winner_symbol, first_action
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance):
+    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
         # Give the same computing resources to player X (UCT) and player O (AI):
         super().equalize_computing_resources(UCT_ai_instance)
         try:
