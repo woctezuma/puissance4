@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import pathlib
 from math import log, sqrt
 from random import choice
@@ -7,7 +9,7 @@ from puissance4.configs.parameters import (
     get_default_facteur_uct,
     get_default_num_descentes_dans_arbre,
 )
-from puissance4.env.grille import Grille
+from puissance4.env.grille import BoardState, Grille
 from puissance4.lib.node import Node
 
 
@@ -16,35 +18,37 @@ class UCT(MC):
 
     def __init__(
         self,
-        symbole='O',
-        num_descentes_dans_arbre=None,
-        facteur_uct=None,
-        data_path=None,
-    ):
+        symbole: str = 'O',
+        num_descentes_dans_arbre: int | None = None,
+        facteur_uct: float | None = None,
+        data_path: str | None = None,
+    ) -> None:
         super().__init__(symbole)
 
         if num_descentes_dans_arbre is not None:
-            self.num_descentes_dans_arbre = num_descentes_dans_arbre
+            self.num_descentes_dans_arbre: int = num_descentes_dans_arbre
         else:
             self.num_descentes_dans_arbre = get_default_num_descentes_dans_arbre()
 
         if facteur_uct is not None:
-            self.facteur_uct = facteur_uct
+            self.facteur_uct: float = facteur_uct
         else:
             self.facteur_uct = get_default_facteur_uct()
 
-        self.dict_num_visits_of_board_state = {}
-        self.dict_for_action_in_board_state = {}
-        self.tree = None
+        self.dict_num_visits_of_board_state: dict[BoardState, int] = {}
+        self.dict_for_action_in_board_state: dict[
+            tuple[BoardState, int], dict[str, float]
+        ] = {}
+        self.tree: Node | None = None
 
         if data_path is not None:
-            self.data_path = data_path
+            self.data_path: str = data_path
         else:
             self.data_path = 'data/'
-        self.node_visit_filename = 'node_visit.txt'
-        self.node_action_filename = 'node_action.txt'
+        self.node_visit_filename: str = 'node_visit.txt'
+        self.node_action_filename: str = 'node_action.txt'
 
-    def load_model(self):
+    def load_model(self) -> None:
         # NB: It is apparently useless to load these variables for different games.
 
         try:
@@ -67,7 +71,7 @@ class UCT(MC):
 
         return
 
-    def save_model(self):
+    def save_model(self) -> None:
         # NB: It is apparently useless to save these variables for different games.
 
         # Reference of the following line: https://stackoverflow.com/a/14364249
@@ -85,14 +89,14 @@ class UCT(MC):
 
         return
 
-    def get_default_params(self):
+    def get_default_params(self) -> dict[str, object]:
         params = super().get_default_params()
         params['num_descentes_dans_arbre'] = get_default_num_descentes_dans_arbre()
         params['facteur_uct'] = get_default_facteur_uct()
 
         return params
 
-    def print(self):
+    def print(self) -> None:
         super().print()
         print(
             "[Upper Confidence Tree] number of tree descents = {}".format(
@@ -103,10 +107,10 @@ class UCT(MC):
         return
 
     @classmethod
-    def print_strategy(cls):
+    def print_strategy(cls) -> None:
         return
 
-    def play_without_bias(self, grille):
+    def play_without_bias(self, grille: Grille) -> int:
         """Déterminer la meilleure action en fonction des résultats de l'exploration UCT"""
         # recevoir une position p
         initial_board_state = grille.get_name()
@@ -132,7 +136,7 @@ class UCT(MC):
             meilleure_action = grille.get_random_allowed_step()
         return meilleure_action
 
-    def tree_down(self):
+    def tree_down(self) -> tuple[Node, str]:
         """Descendre dans l'arbre UCT"""
         # Initialisation des variables (N, current_player, grille) avant la boucle while
 
@@ -194,7 +198,12 @@ class UCT(MC):
         return f, current_player
 
     # noinspection PyPep8Naming
-    def tree_up(self, node_N, value_R, current_player_at_N):
+    def tree_up(
+        self,
+        node_N: Node,
+        value_R: float,
+        current_player_at_N: str,
+    ) -> None:
         """Remonter dans l'arbre UCT"""
         current_player = current_player_at_N
 
@@ -260,7 +269,7 @@ class UCT(MC):
 
         return
 
-    def choisir_action_uct(self, grille):
+    def choisir_action_uct(self, grille: Grille) -> int | None:
         """Choisir une action en utilisant le critère UCB"""
         etat = grille.get_name()
         meilleure_action = None
@@ -286,7 +295,11 @@ class UCT(MC):
         return meilleure_action
 
     @staticmethod
-    def changer_etat_apres_transition(etat, action, joueur):
+    def changer_etat_apres_transition(
+        etat: BoardState | str,
+        action: int,
+        joueur: str,
+    ) -> BoardState:
         """Déterminer l'état obtenu lorsque le joueur effectue l'action dans l'état donné"""
         grille_copiee = Grille()
         grille_copiee.copy_name(etat)
@@ -295,7 +308,7 @@ class UCT(MC):
         return nouvel_etat
 
     # noinspection PyPep8Naming
-    def equalize_computing_resources(self, UCT_ai_instance):
+    def equalize_computing_resources(self, UCT_ai_instance: UCT) -> None:
         # Give the same computing resources to player X (UCT) and player O (UCT):
         super().equalize_computing_resources(UCT_ai_instance)
         try:
